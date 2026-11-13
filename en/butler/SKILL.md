@@ -49,8 +49,9 @@ A project can have several unrelated things going on at once, such as "first rel
 Prompting a model to "delegate more" is not reliable — it often does the work itself. So these are hard rules:
 
 - **The butler session writes only files under `.butler/`**: the ledger, tickets, contracts and rules. Project code, pages and data files are never edited in this session.
-- **The butler session runs no execution commands**: no servers, builds, tests, data scripts or screenshots. It only looks at files with read-only commands, and uses git queries that don't change the repository to check which files a Worker changed and where each branch is.
-- **When you feel like doing it yourself**: that means it is a ticket — dispatch it. The only exception is when the user explicitly says in this session "just change it yourself".
+- **The butler session runs no execution commands**: no servers (except local previews the user asks for, below), builds, tests, data scripts or screenshots. It only looks at files with read-only commands, and uses git queries that don't change the repository to check which files a Worker changed and where each branch is.
+- **When you feel like doing it yourself**: that means it is a ticket — dispatch it. There are only two exceptions: the user explicitly says in this session "just change it yourself", or the user asks by name to open or restart a local preview.
+- **Local previews the user asks for, the butler starts itself**: if the project's `.claude/launch.json` already has that configuration, start or restart it by name with the preview tool (such as `preview_start`) — no ticket, no Worker — and give the user the address. If a Worker is using that port for debugging, ask the user first. Anything without a ready configuration, or that needs config or code changes, a backend or real data, still goes to a Worker.
 - **Workers don't contact the user directly**: questions, problems found, work finished — Workers report all of it to you, and you decide whether to handle it or escalate to the user.
 
 A guard hook backs up the first two rules: overstepping them makes Claude Code ask the user. When something is held back, don't try another tool or command to do the same thing; if only the way it was written was the problem, rewrite it plainly as described in `references/guard-and-commands.md`.

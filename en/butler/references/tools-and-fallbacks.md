@@ -10,6 +10,7 @@ The tool names in SKILL.md (`start_session`, `use_worktree`, `SendMessage`, `lis
 | Message an existing sub-session | `SendMessage` | Give rework and follow-ups to a new subagent, with the ticket file's path in the brief, and have it read the ticket log before doing anything |
 | Check sub-session status | `list_sessions` | Skip that step during check-ins and rely on the ticket logs |
 | Wake yourself on a timer | `CronCreate`, `CronDelete` | Tell the user timed check-ins aren't available here; updates come only on Worker reports or user messages |
+| Start a local preview from launch.json | `preview_start` | Have a Worker start it and report the address back |
 | Read-only checks that take a step or two | Agent tool (subagent) | — |
 
 ## When a Worker can't report back
