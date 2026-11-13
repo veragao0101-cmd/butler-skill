@@ -216,6 +216,7 @@ In git projects, `.butler/` comes with its own `.gitignore`, so it stays out of 
 
 ## Development
 
+- `SKILL.md` is read in full every time the butler starts, so it holds only the rules needed every time. Anything needed only at particular moments (setup and migration, guard command details, tool fallbacks, timed check-ins and wrap-up) lives in `references/`, and the table at the top of SKILL.md says when to read each file. Before adding a rule, decide which side it belongs on.
 - `sh tests/test-guard.sh` runs the guard tests against both editions.
 - The two `guard.sh` copies differ only in their messages: keep everything below the "shared logic" marker identical (the tests check this).
 - The README diagrams are shown as the SVGs in `docs/diagrams/`; the folded Mermaid blocks are their source. After editing a Mermaid block, re-export the matching SVG (two per language) so the two stay in sync.

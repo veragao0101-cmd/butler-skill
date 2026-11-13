@@ -206,6 +206,7 @@ cp -r butler-skill/butler ~/.claude/skills/
 
 ## 参与开发
 
+- `SKILL.md` 每次进入管家都会整份读，只放每次都要用的规则。只在特定时候用的（初始化与迁移、守卫命令细节、工具降级、定时巡检与收尾）放进 `references/`，由 SKILL.md 开头的表格指明什么时候读。新加规则前先想它属于哪一边。
 - 运行 `sh tests/test-guard.sh`，会对中英两份守卫各跑一遍测试。
 - 两份 `guard.sh` 只有文案不同："shared logic" 标记以下的部分要保持一致，测试会检查。
 - README 里的两张图以 `docs/diagrams/` 下的 SVG 显示，折叠的 Mermaid 是源码。改了源码要重新导出对应的 SVG（中英文各两张），两边保持一致。
