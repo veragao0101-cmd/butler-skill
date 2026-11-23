@@ -87,7 +87,7 @@ All of a topic's state lives in `ledger.md`, not in the conversation. The butler
 - **Short stays in, long goes out**: Worker reports, verification results, data checks — anything longer than 10 lines goes in the ticket file; the butler session sees only the one-line conclusion.
 - **Hand long reading to Workers**: project docs, handover notes, code, external data — open a sub-session to read them and bring back only conclusions and key paths.
 - **Batch it**: when several reports arrive at once, read them all, update the ledger once and report to the user once.
-- **Switching sessions**: when the user says "new session", or the conversation is getting long and starting to be compacted, bring the ledger and tickets up to date, then tell the user to open a new session and type `/butler <topic> continue`. The new session records in the ledger that it has taken over and reminds the user to archive the old session, so old Workers' automatic notices stop landing there.
+- **Switching sessions**: when the user says "new session", or the butler session's own context reaches about 80% (see "Context usage") — don't wait for compaction — bring the ledger and tickets up to date, then tell the user to open a new session and type `/butler <topic> continue`. The new session records in the ledger that it has taken over and reminds the user to archive the old session, so old Workers' automatic notices stop landing there.
 
 ## Before starting
 
@@ -121,12 +121,21 @@ All of a topic's state lives in `ledger.md`, not in the conversation. The butler
 
 **Briefs and follow-ups**
 
-- **The brief** is the ticket itself, plus: "Change only files within your mandate; don't commit or switch branches without permission; report anything outside your mandate to the butler instead of asking the user; report at once if you get stuck or are waiting on someone, rather than at the end; use the four-part report format, appending details to <absolute path of the ticket file>." Always give the ticket file as an absolute path and state in the mandate "may append to this one file": `.butler/` exists only in the butler's main working directory, and a relative path from a Worker's worktree lands somewhere else.
+- **The brief** is the ticket itself, plus: "Change only files within your mandate; don't commit or switch branches without permission; report anything outside your mandate to the butler instead of asking the user; report at once if you get stuck or are waiting on someone, rather than at the end; when your context reaches about 80%, stop at a checkpoint, write a handover into the ticket (where you are, files changed, pitfalls, next step) and report to the butler instead of waiting for auto-compaction; use the four-part report format, appending details to <absolute path of the ticket file>." Always give the ticket file as an absolute path and state in the mandate "may append to this one file": `.butler/` exists only in the butler's main working directory, and a relative path from a Worker's worktree lands somewhere else.
 - **Every message says where to report**: end the brief and every later message with "when done, report with `SendMessage` to <this butler session's id>, details in the ticket". The automatic turn-end notice only goes to the session that opened the sub-session; after switching butler sessions, leaving this out sends the report to the old session.
-- **Follow-ups go to the original Worker**: rework, additional changes or questions go to its original sub-session via `SendMessage` — don't open a new session that has to learn everything again. If the user asks for a change directly in a sub-session and it falls within that ticket's scope, the Worker can make it and just sync the result into the ticket.
+- **Follow-ups go to the original Worker**, if its context has room (see below): rework, additional changes or questions go to its original sub-session via `SendMessage` — don't open a new session that has to learn everything again. If the user asks for a change directly in a sub-session and it falls within that ticket's scope, the Worker can make it and just sync the result into the ticket.
 - **Reports that aren't yours**: if an automatic notice arrives for a ticket while the ledger says another butler session has taken over the topic, note it and do nothing else; remind the user to archive this session.
 - **Out-of-scope work goes back to the butler**: a Worker that runs into something outside its mandate notes it in the ticket and reports to the butler, who decides whether to open a new ticket or ask the user.
 - **Workers don't talk to each other by default.** Only an implementer and a reviewer iterating, or frontend and backend aligning an interface at high frequency, may be authorized to talk directly, and each must write the final outcome back into its own ticket.
+
+**Context usage**
+
+Keeping the same Worker saves re-reading the code, but a full context gets auto-compacted (at about 97%): hundreds of thousands of tokens squeezed into a summary of a few thousand — a poor handover, after which it usually re-reads anyway. So hand over before it fills up. Check usage with the session-usage tool (such as `get_usage` with the Worker's session id), which reports the percent used and where auto-compaction starts.
+
+- **Before a new ticket or follow-up**: under 60%, send as usual; at 60% or more, give new tickets to a new Worker; at 80% or more, have it stop at a checkpoint and write a handover into the ticket, then open a successor Worker whose brief points at that ticket, and give the user links to both sessions.
+- **At check-ins too**: when an in-progress Worker reaches 80%, mention it in the status line to the user and arrange the handover as above.
+- **If usage can't be read**: go by compactions — once a Worker has been compacted, arrange a handover.
+
 
 ## Worker report format
 
@@ -141,7 +150,7 @@ Require Workers to split every report into four parts, written to the ticket fil
 
 Every time the butler wakes up (a user message or a sub-session report), go over the tickets marked "in progress":
 
-- Use `list_sessions` to check each sub-session's status (if unsupported, rely on the ticket logs).
+- Use `list_sessions` to check each sub-session's status (if unsupported, rely on the ticket logs), and the usage tool to check each Worker's context (see "Context usage").
 - For tickets with no new report in a long while, ask for a status update first; if a ticket is confirmed stuck, mark it blocked and decide whether to re-split it or escalate to the user.
 - The test is "is there real progress", not "is the session still alive": repeated rework or going in circles on the same problem also counts as stuck.
 

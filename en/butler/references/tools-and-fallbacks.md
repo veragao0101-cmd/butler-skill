@@ -9,6 +9,7 @@ The tool names in SKILL.md (`start_session`, `use_worktree`, `SendMessage`, `lis
 | Start a separate sub-session, optionally in its own worktree | `start_session` (`use_worktree: true/false`) | Use subagents for everything; the rules stay the same. If subagents support worktree isolation (e.g. the Claude Code terminal), use it |
 | Message an existing sub-session | `SendMessage` | Give rework and follow-ups to a new subagent, with the ticket file's path in the brief, and have it read the ticket log before doing anything |
 | Check sub-session status | `list_sessions` | Skip that step during check-ins and rely on the ticket logs |
+| Check a session's context usage | `get_usage` (with the session id) | Go by compactions: once compacted, arrange a handover |
 | Wake yourself on a timer | `CronCreate`, `CronDelete` | Tell the user timed check-ins aren't available here; updates come only on Worker reports or user messages |
 | Start a local preview from launch.json | `preview_start` | Have a Worker start it and report the address back |
 | Read-only checks that take a step or two | Agent tool (subagent) | — |
