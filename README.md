@@ -114,7 +114,7 @@ stateDiagram-v2
     Verify --> Done: verification passes
     Verify --> Rework: fails
     Rework --> InProgress: back to the original Worker
-    Rework --> Blocked: still failing after two rounds
+    Rework --> Blocked: still failing re-verification
     Blocked --> InProgress: butler re-splits
     Blocked --> Decide: butler isn't sure
     Decide --> InProgress
@@ -128,7 +128,7 @@ stateDiagram-v2
 | Tier | Covers |
 |---|---|
 | **Always asks first** | Writing to external systems, sending messages, deleting or overwriting, publishing or pushing (incl. git push / PRs), touching credentials, red lines in `rules.md`, going beyond scope or widening a mandate |
-| **Asks with a recommendation** | Two reasonable approaches that affect what follows, still failing after two rounds of rework, substantive contract changes |
+| **Asks with a recommendation** | Two reasonable approaches that affect what follows, still failing re-verification after rework, substantive contract changes |
 | **Decides, then tells you** | Reading code and docs, read-only queries, implementing per existing conventions, running / previewing / testing locally, rework and re-splitting |
 
 ## Install
